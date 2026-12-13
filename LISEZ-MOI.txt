@@ -1,0 +1,27 @@
+Site Ottilen & Rubbilia — ottilen-et-rubbilia.fr
+Hébergement : GitHub Pages (gratuit) — nom de domaine : OVHcloud
+
+1. GITHUB DESKTOP
+   - File > New repository… > Name : ottilen-et-rubbilia > Create repository
+   - Copier TOUT le contenu de ce dossier (y compris les fichiers CNAME et .nojekyll) dans le dossier du dépôt
+   - Dans GitHub Desktop : écrire un résumé (ex. « Mise en ligne »), Commit to main, puis Publish repository
+     (décocher « Keep this code private » : GitHub Pages gratuit demande un dépôt public)
+
+2. GITHUB.COM
+   - Ouvrir le dépôt > Settings > Pages
+   - Source : Deploy from a branch > Branch : main / (root) > Save
+   - Custom domain : ottilen-et-rubbilia.fr (déjà rempli grâce au fichier CNAME) > Save
+   - Quand la vérification DNS est verte : cocher « Enforce HTTPS »
+
+3. OVHCLOUD (Web Cloud > Noms de domaine > ottilen-et-rubbilia.fr > onglet Zone DNS)
+   - Supprimer les enregistrements A (et AAAA) existants du domaine principal, et l'enregistrement de « www »
+   - Ajouter 4 enregistrements A (sous-domaine vide) :
+       185.199.108.153
+       185.199.109.153
+       185.199.110.153
+       185.199.111.153
+   - Ajouter un enregistrement CNAME : sous-domaine « www » > cible : VOTRE-NOM-GITHUB.github.io.
+   - Propagation : de quelques minutes à 24 h.
+
+Formulaire de contact : il ouvre la messagerie du visiteur avec un message prêt à envoyer à ottilenrubbilia@hotmail.com.
+Avant publication : vérifier les droits des photos (animaux : origine à confirmer ; fleurs, bouquet, prairie : licence Adobe Stock).
