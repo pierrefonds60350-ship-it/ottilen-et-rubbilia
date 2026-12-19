@@ -1190,6 +1190,7 @@ nav.main a.nav-shop .cart,.shop-mobile .cart{width:22px;height:22px;flex:none}
   </div>
   <div class="contact-grid">
     <form id="contact-form" novalidate>
+<input type="checkbox" name="botcheck" class="hp" style="display:none" tabindex="-1" autocomplete="off">
       <div class="row2">
         <div class="field"><label for="f-nom">Nom</label><input id="f-nom" name="nom" autocomplete="name" required></div>
         <div class="field"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
@@ -1506,6 +1507,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-filter],[d
 })();
 
 /* ---------- Form ---------- */
+const W3F_KEY="252384a3-2d80-4482-8951-9072490ef082"; /* clé d'accès Web3Forms */
 document.getElementById('contact-form').addEventListener('submit',e=>{
   e.preventDefault();
   const f=e.target, err=document.getElementById('f-err'), ok=document.getElementById('f-ok');
@@ -1518,8 +1520,24 @@ document.getElementById('contact-form').addEventListener('submit',e=>{
   err.hidden=true;
   const sujet=(f.objet&&f.objet.value.trim())||"Message depuis le site";
   const corps="Nom : "+f.nom.value.trim()+"\nE-mail : "+f.email.value.trim()+(f.tel&&f.tel.value.trim()?"\nTéléphone : "+f.tel.value.trim():"")+"\n\n"+f.message.value.trim();
-  location.href="mailto:ottilenrubbilia@hotmail.com?subject="+encodeURIComponent(sujet)+"&body="+encodeURIComponent(corps);
-  ok.textContent="Merci "+f.nom.value.trim()+" ! Votre logiciel de messagerie s'ouvre avec votre message prêt à envoyer. S'il ne s'ouvre pas, écrivez-nous directement à ottilenrubbilia@hotmail.com.";
+  const btn=f.querySelector('button[type="submit"],button:not([type])');
+  if(!W3F_KEY){
+    location.href="mailto:ottilenrubbilia@hotmail.com?subject="+encodeURIComponent(sujet)+"&body="+encodeURIComponent(corps);
+    ok.textContent="Merci "+f.nom.value.trim()+" ! Votre logiciel de messagerie s'ouvre avec votre message prêt à envoyer. S'il ne s'ouvre pas, écrivez-nous directement à ottilenrubbilia@hotmail.com.";
+    ok.hidden=false;return;
+  }
+  if(btn){btn.disabled=true;btn.dataset.t=btn.textContent;btn.textContent="Envoi en cours…";}
+  fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
+    body:JSON.stringify({access_key:W3F_KEY,subject:"[Site] "+sujet,from_name:"Site Ottilen & Rubbilia",name:f.nom.value.trim(),email:f.email.value.trim(),replyto:f.email.value.trim(),telephone:f.tel?f.tel.value.trim():"",message:f.message.value.trim(),botcheck:f.botcheck?f.botcheck.checked:false})})
+  .then(r=>r.json()).then(d=>{
+    if(!d.success)throw new Error(d.message||"échec");
+    ok.textContent="Merci "+f.nom.value.trim()+" ! Votre message est bien parti, nous vous répondrons au plus vite.";
+    ok.hidden=false;f.reset();
+  }).catch(()=>{
+    err.innerHTML='Le message n\'a pas pu être envoyé. Écrivez-nous directement à <a href="mailto:ottilenrubbilia@hotmail.com">ottilenrubbilia@hotmail.com</a>.';
+    err.hidden=false;
+  }).finally(()=>{if(btn){btn.disabled=false;btn.textContent=btn.dataset.t;}});
+  return;
   ok.hidden=false;
 });
 
